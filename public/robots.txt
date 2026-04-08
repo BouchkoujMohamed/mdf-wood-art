@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mdf-decor-studio.vercel.app/sitemap.xml
