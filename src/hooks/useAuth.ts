@@ -16,16 +16,23 @@ export function useAuth() {
 
   useEffect(() => {
     async function getProfile(userId: string) {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .single();
-      
-      if (!error && data) {
-        setProfile(data);
+      try {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', userId)
+          .maybeSingle();
+        
+        if (error) {
+          console.error('Error fetching profile:', error.message);
+        } else if (data) {
+          setProfile(data);
+        }
+      } catch (err) {
+        console.error('Unexpected error in getProfile:', err);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     }
 
     // Check active sessions and sets the user

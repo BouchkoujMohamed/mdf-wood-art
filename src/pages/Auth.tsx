@@ -36,10 +36,24 @@ export default function Auth() {
 
     try {
       if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+
+        // Fetch profile immediately to redirect faster
+        if (data.user) {
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('is_admin')
+            .eq('id', data.user.id)
+            .maybeSingle();
+
+          if (profile?.is_admin) {
+            navigate('/admin', { replace: true });
+            return;
+          }
+        }
       } else {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -47,10 +61,14 @@ export default function Auth() {
           }
         });
         if (error) throw error;
-        // Supabase might require email confirmation depending on settings
-        if (!error) {
+        
+        // Ila kan email confirmation OFF, Supabase ghadi y-sift session direct
+        if (data.session) {
+          navigate('/', { replace: true });
+        } else {
+          // Ila kan ba9i ON (fallback)
+          setError("Account created! Please sign in.");
           setIsLogin(true);
-          setError("Check your email for confirmation link.");
         }
       }
     } catch (err: any) {
