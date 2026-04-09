@@ -58,6 +58,7 @@ export default function AdminOrderDetail() {
 
     if (!error) {
       setOrder({ ...order, status: newStatus });
+      alert(`Order status updated to ${newStatus}`);
     }
     setUpdating(false);
   }
@@ -127,7 +128,7 @@ export default function AdminOrderDetail() {
             <option value="cancelled">Cancelled</option>
           </select>
           <a 
-            href={`https://wa.me/${order.shipping_address.phone.replace(/\D/g, '')}`}
+            href={`https://wa.me/${(order.shipping_address?.phone || '').replace(/\D/g, '')}`}
             target="_blank"
             rel="noreferrer"
             className="bg-green-500 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-green-600 transition-all shadow-lg shadow-green-100"
@@ -198,7 +199,7 @@ export default function AdminOrderDetail() {
                 </div>
                 <div>
                   <p className="text-[10px] uppercase tracking-widest font-bold text-wood-400">Name</p>
-                  <p className="text-sm font-bold text-wood-950">{order.shipping_address.full_name}</p>
+                  <p className="text-sm font-bold text-wood-950">{order.shipping_address?.full_name || 'Guest'}</p>
                 </div>
               </div>
 
@@ -208,7 +209,7 @@ export default function AdminOrderDetail() {
                 </div>
                 <div>
                   <p className="text-[10px] uppercase tracking-widest font-bold text-wood-400">Phone</p>
-                  <p className="text-sm font-bold text-wood-950">{order.shipping_address.phone}</p>
+                  <p className="text-sm font-bold text-wood-950">{order.shipping_address?.phone || 'No Phone'}</p>
                 </div>
               </div>
 
@@ -219,8 +220,8 @@ export default function AdminOrderDetail() {
                 <div>
                   <p className="text-[10px] uppercase tracking-widest font-bold text-wood-400">Shipping Address</p>
                   <p className="text-sm font-bold text-wood-950 leading-relaxed">
-                    {order.shipping_address.address}<br />
-                    {order.shipping_address.city}, {order.shipping_address.postal_code}
+                    {order.shipping_address?.address || 'No Address'}<br />
+                    {order.shipping_address?.city || ''}, {order.shipping_address?.postal_code || ''}
                   </p>
                 </div>
               </div>

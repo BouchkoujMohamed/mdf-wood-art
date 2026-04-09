@@ -27,6 +27,18 @@ export default function AdminOrders() {
 
   useEffect(() => {
     fetchOrders();
+
+    // Real-time subscription
+    const subscription = supabase
+      .channel('orders-admin')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
+        fetchOrders();
+      })
+      .subscribe();
+
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
 
   async function fetchOrders() {
@@ -43,8 +55,8 @@ export default function AdminOrders() {
   const filteredOrders = orders.filter(order => {
     const matchesSearch = 
       order.id.toLowerCase().includes(search.toLowerCase()) || 
-      order.shipping_address.full_name.toLowerCase().includes(search.toLowerCase()) ||
-      order.shipping_address.phone.includes(search);
+      (order.shipping_address?.full_name || '').toLowerCase().includes(search.toLowerCase()) ||
+      (order.shipping_address?.phone || '').includes(search);
     const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -80,6 +92,7 @@ export default function AdminOrders() {
 
     if (!error) {
       setOrders(orders.map(o => o.id === id ? { ...o, status: newStatus } : o));
+      alert(`Order status updated to ${newStatus}`);
     }
   }
 
@@ -136,7 +149,7 @@ export default function AdminOrders() {
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-50">
-              <AnimatePresence mode="wait">
+              <AnimatePresence>
                 {loading ? (
                   <tr>
                     <td colSpan={6} className="px-8 py-20 text-center">
@@ -157,17 +170,22 @@ export default function AdminOrders() {
                         <p className="text-[10px] text-stone-400 font-mono uppercase tracking-wider">{order.payment_method === 'cod' ? 'Cash on Delivery' : 'Paid'}</p>
                       </td>
                       <td className="px-8 py-5">
-                        <p className="font-bold text-stone-900">{order.shipping_address.full_name}</p>
-                        <p className="text-xs text-stone-400">{order.shipping_address.phone}</p>
+                        <p className="font-bold text-stone-900">{order.shipping_address?.full_name || 'Guest'}</p>
+                        <p className="text-xs text-stone-400">{order.shipping_address?.phone || 'No Phone'}</p>
                       </td>
                       <td className="px-8 py-5 font-bold text-stone-900">${order.total_amount.toFixed(2)}</td>
                       <td className="px-8 py-5">
-                        <div className="flex items-center gap-2">
-                          <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border flex items-center gap-1.5 ${getStatusStyle(order.status)}`}>
-                            {getStatusIcon(order.status)}
-                            {order.status}
-                          </span>
-                        </div>
+                        <select 
+                          value={order.status}
+                          onChange={(e) => updateStatus(order.id, e.target.value)}
+                          className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border outline-none focus:ring-2 focus:ring-wood-500 transition-all appearance-none cursor-pointer ${getStatusStyle(order.status)}`}
+                        >
+                          <option value="pending">Pending</option>
+                          <option value="processing">Processing</option>
+                          <option value="shipped">Shipped</option>
+                          <option value="delivered">Delivered</option>
+                          <option value="cancelled">Cancelled</option>
+                        </select>
                       </td>
                       <td className="px-8 py-5 text-xs text-stone-400">
                         {new Date(order.created_at).toLocaleDateString()}
@@ -175,7 +193,7 @@ export default function AdminOrders() {
                       <td className="px-8 py-5 text-right">
                         <div className="flex justify-end gap-2">
                           <a 
-                            href={`https://wa.me/${order.shipping_address.phone.replace(/\D/g, '')}`}
+                            href={`https://wa.me/${(order.shipping_address?.phone || '').replace(/\D/g, '')}`}
                             target="_blank"
                             rel="noreferrer"
                             className="p-2 hover:bg-green-50 hover:text-green-600 rounded-lg transition-all border border-transparent hover:border-green-100"

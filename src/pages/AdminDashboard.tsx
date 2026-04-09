@@ -19,6 +19,28 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     fetchDashboardData();
+
+    // Real-time subscriptions
+    const productsSub = supabase
+      .channel('dashboard-products')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, () => fetchDashboardData())
+      .subscribe();
+
+    const ordersSub = supabase
+      .channel('dashboard-orders')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => fetchDashboardData())
+      .subscribe();
+
+    const profilesSub = supabase
+      .channel('dashboard-profiles')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => fetchDashboardData())
+      .subscribe();
+
+    return () => {
+      productsSub.unsubscribe();
+      ordersSub.unsubscribe();
+      profilesSub.unsubscribe();
+    };
   }, []);
 
   async function fetchDashboardData() {
@@ -110,7 +132,7 @@ export default function AdminDashboard() {
                   </div>
                   <div>
                     <p className="text-sm font-bold text-stone-900">#{order.id.slice(0, 8).toUpperCase()}</p>
-                    <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">{order.shipping_address.full_name}</p>
+                    <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">{order.shipping_address?.full_name || 'Guest'}</p>
                   </div>
                 </div>
                 <div className="text-right">

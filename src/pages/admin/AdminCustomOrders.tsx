@@ -14,7 +14,8 @@ import {
   ChevronRight,
   MoreVertical,
   Search,
-  Filter
+  Filter,
+  Loader2
 } from 'lucide-react';
 
 const STATUS_COLORS: Record<string, string> = {
@@ -77,6 +78,7 @@ export default function AdminCustomOrders() {
         setSelectedOrder({ ...selectedOrder, status: newStatus });
       }
       fetchOrders();
+      alert(`Status updated to ${newStatus}`);
     }
   };
 
@@ -166,10 +168,15 @@ export default function AdminCustomOrders() {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${STATUS_COLORS[order.status]}`}>
-                        <StatusIcon className="w-3 h-3" />
-                        {order.status}
-                      </span>
+                      <select 
+                        value={order.status}
+                        onChange={(e) => updateStatus(order.id, e.target.value)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border outline-none focus:ring-2 focus:ring-wood-500 transition-all appearance-none cursor-pointer ${STATUS_COLORS[order.status]}`}
+                      >
+                        {Object.keys(STATUS_COLORS).map(status => (
+                          <option key={status} value={status}>{status}</option>
+                        ))}
+                      </select>
                     </td>
                     <td className="px-6 py-4 text-xs text-wood-500">
                       {new Date(order.created_at).toLocaleDateString()}

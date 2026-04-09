@@ -29,6 +29,18 @@ export default function AdminProducts() {
 
   useEffect(() => {
     fetchData();
+
+    // Real-time subscription
+    const subscription = supabase
+      .channel('products-admin')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, () => {
+        fetchData();
+      })
+      .subscribe();
+
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
 
   async function fetchData() {
@@ -58,6 +70,7 @@ export default function AdminProducts() {
     const { error } = await supabase.from('products').delete().eq('id', id);
     if (!error) {
       setProducts(products.filter(p => p.id !== id));
+      alert('Product deleted successfully');
     } else {
       alert('Error deleting product');
     }
@@ -122,7 +135,7 @@ export default function AdminProducts() {
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-50">
-              <AnimatePresence mode="wait">
+              <AnimatePresence>
                 {loading ? (
                   <tr>
                     <td colSpan={5} className="px-8 py-20 text-center">

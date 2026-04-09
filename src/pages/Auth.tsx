@@ -9,7 +9,7 @@ export default function Auth() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAdmin, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading, isAdmin } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -19,7 +19,7 @@ export default function Auth() {
 
   // Redirect if already logged in
   useEffect(() => {
-    if (user && !authLoading) {
+    if (user && !authLoading && profile) {
       if (isAdmin) {
         navigate('/admin', { replace: true });
       } else {
@@ -27,7 +27,7 @@ export default function Auth() {
         navigate(from, { replace: true });
       }
     }
-  }, [user, isAdmin, authLoading, navigate, location]);
+  }, [user, isAdmin, authLoading, profile, navigate, location]);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,12 +43,15 @@ export default function Auth() {
         if (data.user) {
           const { data: profile } = await supabase
             .from('profiles')
-            .select('is_admin')
+            .select('role')
             .eq('id', data.user.id)
             .maybeSingle();
 
-          if (profile?.is_admin) {
+          if (profile?.role === 'admin') {
             navigate('/admin', { replace: true });
+            return;
+          } else {
+            navigate('/', { replace: true });
             return;
           }
         }

@@ -148,6 +148,8 @@ export default function AdminProductForm() {
         if (error) throw error;
       }
 
+      // Show success and navigate
+      alert(id ? 'Product updated successfully!' : 'Product published successfully!');
       navigate('/admin/products');
     } catch (error: any) {
       console.error('Error saving product:', error);

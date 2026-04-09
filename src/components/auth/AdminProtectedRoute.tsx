@@ -15,7 +15,7 @@ export default function AdminProtectedRoute({ children }: { children: React.Reac
   }
 
   if (!user || !isAdmin) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/auth" replace />;
   }
 
   return <>{children}</>;

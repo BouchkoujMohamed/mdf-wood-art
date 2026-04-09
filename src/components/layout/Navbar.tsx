@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { ShoppingCart, User as UserIcon, Menu, X, Globe, LogOut } from 'lucide-react';
+import { ShoppingCart, User as UserIcon, Menu, X, Globe, LogOut, LayoutDashboard, ShoppingBag } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { cn } from '@/src/lib/utils';
 import { useCart } from '@/src/hooks/useCart';
@@ -13,7 +13,7 @@ export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const cartItems = useCart((state) => state.items);
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -87,6 +87,17 @@ export default function Navbar() {
 
             {user ? (
               <div className="flex items-center space-x-2 rtl:space-x-reverse">
+                {isAdmin ? (
+                  <Link to="/admin" className="p-2 hover:bg-wood-100 rounded-full transition-colors flex items-center gap-2">
+                    <LayoutDashboard className="w-5 h-5 text-wood-600" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-wood-600 hidden lg:block">Dashboard</span>
+                  </Link>
+                ) : (
+                  <Link to="/my-orders" className="p-2 hover:bg-wood-100 rounded-full transition-colors flex items-center gap-2">
+                    <ShoppingBag className="w-5 h-5 text-wood-600" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-wood-600 hidden lg:block">My Orders</span>
+                  </Link>
+                )}
                 <Link to="/profile" className="p-2 hover:bg-stone-100 rounded-full transition-colors">
                   <UserIcon className="w-5 h-5 text-stone-600" />
                 </Link>
