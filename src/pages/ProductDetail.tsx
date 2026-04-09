@@ -34,7 +34,7 @@ export default function ProductDetail() {
         console.error('Error fetching product:', err);
         // Mock fallback
         setProduct({
-          id: id || '1',
+          id: id || '00000000-0000-0000-0000-000000000001',
           name: { en: 'Premium Mandala Wall Art', ar: 'ماندالا جدارية فاخرة', fr: 'Art mural Mandala Premium' },
           price: 45,
           category_id: '1',

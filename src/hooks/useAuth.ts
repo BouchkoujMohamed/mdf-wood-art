@@ -6,7 +6,7 @@ export interface Profile {
   id: string;
   full_name: string | null;
   avatar_url: string | null;
-  role: 'admin' | 'customer';
+  is_admin: boolean;
 }
 
 export function useAuth() {
@@ -25,6 +25,7 @@ export function useAuth() {
       if (!error && data) {
         setProfile(data);
       }
+      setLoading(false);
     }
 
     // Check active sessions and sets the user
@@ -61,5 +62,5 @@ export function useAuth() {
     }
   }, [user, profile]);
 
-  return { user, profile, loading, isAdmin: profile?.role === 'admin' };
+  return { user, profile, loading, isAdmin: !!profile?.is_admin };
 }

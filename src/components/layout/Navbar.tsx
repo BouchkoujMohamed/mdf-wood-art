@@ -37,6 +37,7 @@ export default function Navbar() {
   const navLinks = [
     { name: t('nav.home'), path: '/' },
     { name: t('nav.products'), path: '/products' },
+    { name: 'Custom Order', path: '/custom-order' },
   ];
 
   return (

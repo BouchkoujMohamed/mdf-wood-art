@@ -24,7 +24,7 @@ export default function Products() {
       try {
         const { data, error } = await supabase
           .from('products')
-          .select('*')
+          .select('*, categories(name)')
           .order('created_at', { ascending: false });
 
         if (error) throw error;
@@ -34,45 +34,38 @@ export default function Products() {
         // Fallback to mock data for demo
         setProducts([
           { 
-            id: '1', 
+            id: '00000000-0000-0000-0000-000000000001', 
             name: { en: 'Mandala Wall Art', ar: 'ماندالا جدارية', fr: 'Art mural Mandala' }, 
             price: 45, 
             category_id: '1', 
             image_url: 'https://picsum.photos/seed/mdf1/600/600', 
             description: { en: 'Intricate MDF mandala.', ar: 'ماندالا MDF معقدة.', fr: 'Mandala en MDF complexe.' }, 
             stock: 10, 
-            created_at: '' 
-          },
+            created_at: '',
+            categories: { name: { en: 'Wall Decor', ar: 'ديكور حائط', fr: 'Décoration Murale' } }
+          } as any,
           { 
-            id: '2', 
+            id: '00000000-0000-0000-0000-000000000002', 
             name: { en: 'Geometric Shelf', ar: 'رف هندسي', fr: 'Étagère géométrique' }, 
             price: 89, 
             category_id: '2', 
             image_url: 'https://picsum.photos/seed/mdf2/600/600', 
             description: { en: 'Modern geometric shelf.', ar: 'رف هندسي حديث.', fr: 'Étagère géométrique moderne.' }, 
             stock: 5, 
-            created_at: '' 
-          },
+            created_at: '',
+            categories: { name: { en: 'Furniture', ar: 'أثاث', fr: 'Meubles' } }
+          } as any,
           { 
-            id: '3', 
+            id: '00000000-0000-0000-0000-000000000003', 
             name: { en: 'Wooden Clock', ar: 'ساعة خشبية', fr: 'Horloge en bois' }, 
             price: 35, 
             category_id: '3', 
             image_url: 'https://picsum.photos/seed/mdf3/600/600', 
             description: { en: 'Minimalist wooden clock.', ar: 'ساعة خشبية بسيطة.', fr: 'Horloge en bois minimaliste.' }, 
             stock: 15, 
-            created_at: '' 
-          },
-          { 
-            id: '4', 
-            name: { en: 'Tree of Life', ar: 'شجرة الحياة', fr: 'Arbre de vie' }, 
-            price: 55, 
-            category_id: '1', 
-            image_url: 'https://picsum.photos/seed/mdf4/600/600', 
-            description: { en: 'Beautiful tree of life wall decor.', ar: 'ديكور حائط شجرة الحياة الجميل.', fr: 'Magnifique décoration murale arbre de vie.' }, 
-            stock: 8, 
-            created_at: '' 
-          },
+            created_at: '',
+            categories: { name: { en: 'Custom Pieces', ar: 'قطع مخصصة', fr: 'Pièces Personnalisées' } }
+          } as any,
         ]);
       } finally {
         setLoading(false);
@@ -83,14 +76,14 @@ export default function Products() {
   }, []);
 
   const categories = useMemo(() => {
-    const cats = new Set(products.map(p => (p as any).category || 'General'));
+    const cats = new Set(products.map(p => (p as any).categories?.name?.[currentLang] || 'General'));
     return Array.from(cats);
-  }, [products]);
+  }, [products, currentLang]);
 
   const filteredProducts = useMemo(() => {
     return products.filter(product => {
       const matchesSearch = product.name[currentLang].toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesCategory = !selectedCategory || (product as any).category === selectedCategory;
+      const matchesCategory = !selectedCategory || (product as any).categories?.name?.[currentLang] === selectedCategory;
       return matchesSearch && matchesCategory;
     });
   }, [products, searchQuery, selectedCategory, currentLang]);
@@ -212,7 +205,7 @@ export default function Products() {
                 </div>
                 <Link to={`/products/${product.id}`} className="block space-y-1">
                   <h3 className="font-serif text-xl text-wood-950 group-hover:text-wood-600 transition-colors">{product.name[currentLang]}</h3>
-                  <p className="text-wood-500 text-xs uppercase tracking-widest">{product.category}</p>
+                  <p className="text-wood-500 text-xs uppercase tracking-widest">{(product as any).categories?.name?.[currentLang]}</p>
                   <p className="font-bold text-wood-950">${product.price.toFixed(2)}</p>
                 </Link>
               </motion.div>

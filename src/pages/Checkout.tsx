@@ -75,20 +75,25 @@ export default function Checkout() {
     } catch (err: any) {
       console.error('Error placing order:', err);
       
+      // Detailed error message for debugging
+      const errorMessage = err.message || 'Unknown error';
+      const errorCode = err.code || 'No code';
+      
       // Ila kan l-mushkil f l-JWT (session expired), n-jrbou n-siftouh b-shkel guest
-      if (err.message?.includes('JWT') || err.code === 'PGRST303') {
+      if (errorMessage.includes('JWT') || errorCode === 'PGRST303') {
         try {
-          await supabase.auth.signOut(); // Msah l-session l-9dima
-          const order = await placeOrder(null); // Jreb t-sift l-order bla user
+          await supabase.auth.signOut();
+          const order = await placeOrder(null);
           clearCart();
           navigate(`/order-confirmation/${order.id}`);
           return;
-        } catch (retryErr) {
+        } catch (retryErr: any) {
           console.error('Retry failed:', retryErr);
+          alert(`Order failed: ${retryErr.message}`);
         }
+      } else {
+        alert(`Failed to place order: ${errorMessage} (${errorCode})`);
       }
-      
-      alert('Failed to place order. Please try again.');
     } finally {
       setLoading(false);
     }

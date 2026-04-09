@@ -9,7 +9,7 @@ export default function Auth() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const { user } = useAuth();
+  const { user, isAdmin, loading: authLoading } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -19,11 +19,15 @@ export default function Auth() {
 
   // Redirect if already logged in
   useEffect(() => {
-    if (user) {
-      const from = (location.state as any)?.from?.pathname || '/profile';
-      navigate(from, { replace: true });
+    if (user && !authLoading) {
+      if (isAdmin) {
+        navigate('/admin', { replace: true });
+      } else {
+        const from = (location.state as any)?.from?.pathname || '/';
+        navigate(from, { replace: true });
+      }
     }
-  }, [user, navigate, location]);
+  }, [user, isAdmin, authLoading, navigate, location]);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();

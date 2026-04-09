@@ -9,7 +9,8 @@ import {
   LogOut,
   Menu,
   X,
-  User
+  User,
+  Palette
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../services/supabase';
@@ -24,6 +25,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { id: 'overview', label: 'Overview', icon: LayoutDashboard, path: '/admin' },
     { id: 'products', label: 'Products', icon: Package, path: '/admin/products' },
     { id: 'orders', label: 'Orders', icon: ShoppingBag, path: '/admin/orders' },
+    { id: 'custom-orders', label: 'Custom Orders', icon: Palette, path: '/admin/custom-orders' },
     { id: 'customers', label: 'Customers', icon: Users, path: '/admin/customers' },
     { id: 'settings', label: 'Settings', icon: Settings, path: '/admin/settings' },
   ];
