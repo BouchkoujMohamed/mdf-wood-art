@@ -84,16 +84,8 @@ export default function App() {
                       <Profile />
                     </ProtectedRoute>
                   } />
-                  <Route path="/checkout" element={
-                    <ProtectedRoute>
-                      <Checkout />
-                    </ProtectedRoute>
-                  } />
-                  <Route path="/order-confirmation/:id" element={
-                    <ProtectedRoute>
-                      <OrderConfirmation />
-                    </ProtectedRoute>
-                  } />
+                  <Route path="/checkout" element={<Checkout />} />
+                  <Route path="/order-confirmation/:id" element={<OrderConfirmation />} />
                 </Routes>
               </Suspense>
             </Layout>

@@ -16,12 +16,9 @@ export default function Checkout() {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
+    fullName: '',
     phone: '',
     address: '',
-    city: '',
-    postalCode: '',
     paymentMethod: 'cod'
   });
 
@@ -34,24 +31,19 @@ export default function Checkout() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
-    
     setLoading(true);
-    try {
+
+    const placeOrder = async (userId: string | null) => {
       // 1. Create Order
       const { data: order, error: orderError } = await supabase
         .from('orders')
         .insert({
-          user_id: user.id,
-          total_amount: total + 12, // Including shipping
+          user_id: userId,
+          total_amount: total + 12,
           status: 'pending',
-          shipping_address: {
-            full_name: `${formData.firstName} ${formData.lastName}`,
-            phone: formData.phone,
-            address: formData.address,
-            city: formData.city,
-            postal_code: formData.postalCode
-          },
+          customer_name: formData.fullName,
+          phone: formData.phone,
+          address: formData.address,
           payment_method: formData.paymentMethod
         })
         .select()
@@ -73,11 +65,29 @@ export default function Checkout() {
 
       if (itemsError) throw itemsError;
 
-      // 3. Success
+      return order;
+    };
+
+    try {
+      const order = await placeOrder(user?.id || null);
       clearCart();
       navigate(`/order-confirmation/${order.id}`);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error placing order:', err);
+      
+      // Ila kan l-mushkil f l-JWT (session expired), n-jrbou n-siftouh b-shkel guest
+      if (err.message?.includes('JWT') || err.code === 'PGRST303') {
+        try {
+          await supabase.auth.signOut(); // Msah l-session l-9dima
+          const order = await placeOrder(null); // Jreb t-sift l-order bla user
+          clearCart();
+          navigate(`/order-confirmation/${order.id}`);
+          return;
+        } catch (retryErr) {
+          console.error('Retry failed:', retryErr);
+        }
+      }
+      
       alert('Failed to place order. Please try again.');
     } finally {
       setLoading(false);
@@ -122,30 +132,20 @@ export default function Checkout() {
             <div className="space-y-8">
               <h1 className="text-4xl font-serif text-wood-950">Shipping Details</h1>
               
-              <form id="checkout-form" onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <form id="checkout-form" onSubmit={handleSubmit} className="grid grid-cols-1 gap-6">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold uppercase tracking-wider text-wood-600">{t('common.firstName')}</label>
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-wood-600">Full Name</label>
                   <input 
                     required
-                    name="firstName"
-                    value={formData.firstName}
+                    name="fullName"
+                    value={formData.fullName}
                     onChange={handleInputChange}
                     type="text" 
+                    placeholder="John Doe"
                     className="w-full px-4 py-3 bg-white border border-wood-200 rounded-xl focus:ring-2 focus:ring-wood-500 outline-none transition-all" 
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold uppercase tracking-wider text-wood-600">{t('common.lastName')}</label>
-                  <input 
-                    required
-                    name="lastName"
-                    value={formData.lastName}
-                    onChange={handleInputChange}
-                    type="text" 
-                    className="w-full px-4 py-3 bg-white border border-wood-200 rounded-xl focus:ring-2 focus:ring-wood-500 outline-none transition-all" 
-                  />
-                </div>
-                <div className="md:col-span-2 space-y-2">
                   <label className="text-[10px] font-bold uppercase tracking-wider text-wood-600">{t('common.phone')}</label>
                   <input 
                     required
@@ -157,7 +157,7 @@ export default function Checkout() {
                     className="w-full px-4 py-3 bg-white border border-wood-200 rounded-xl focus:ring-2 focus:ring-wood-500 outline-none transition-all" 
                   />
                 </div>
-                <div className="md:col-span-2 space-y-2">
+                <div className="space-y-2">
                   <label className="text-[10px] font-bold uppercase tracking-wider text-wood-600">{t('common.address')}</label>
                   <input 
                     required
@@ -165,28 +165,7 @@ export default function Checkout() {
                     value={formData.address}
                     onChange={handleInputChange}
                     type="text" 
-                    className="w-full px-4 py-3 bg-white border border-wood-200 rounded-xl focus:ring-2 focus:ring-wood-500 outline-none transition-all" 
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold uppercase tracking-wider text-wood-600">{t('common.city')}</label>
-                  <input 
-                    required
-                    name="city"
-                    value={formData.city}
-                    onChange={handleInputChange}
-                    type="text" 
-                    className="w-full px-4 py-3 bg-white border border-wood-200 rounded-xl focus:ring-2 focus:ring-wood-500 outline-none transition-all" 
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold uppercase tracking-wider text-wood-600">{t('common.postalCode')}</label>
-                  <input 
-                    required
-                    name="postalCode"
-                    value={formData.postalCode}
-                    onChange={handleInputChange}
-                    type="text" 
+                    placeholder="Street, District, City"
                     className="w-full px-4 py-3 bg-white border border-wood-200 rounded-xl focus:ring-2 focus:ring-wood-500 outline-none transition-all" 
                   />
                 </div>

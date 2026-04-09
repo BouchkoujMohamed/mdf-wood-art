@@ -99,9 +99,8 @@ export default function OrderConfirmation() {
                 {t('common.address')}
               </h3>
               <div className="text-sm text-wood-600 space-y-1 font-light">
-                <p className="font-bold text-wood-950">{order.shipping_address.full_name}</p>
-                <p>{order.shipping_address.address}</p>
-                <p>{order.shipping_address.city}, {order.shipping_address.postal_code}</p>
+                <p className="font-bold text-wood-950">{order.customer_name}</p>
+                <p>{order.address}</p>
               </div>
             </div>
 
@@ -110,7 +109,7 @@ export default function OrderConfirmation() {
                 <Phone className="w-4 h-4 text-wood-400" />
                 {t('common.phone')}
               </h3>
-              <p className="text-sm text-wood-600 font-light">{order.shipping_address.phone}</p>
+              <p className="text-sm text-wood-600 font-light">{order.phone}</p>
             </div>
           </div>
 
